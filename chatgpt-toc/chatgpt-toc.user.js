@@ -4,10 +4,10 @@
 // @version      1.0.0
 // @description  Native-feeling, theme-aware Table of Contents rail for ChatGPT (Left/Right dock, virtualized full history, prompts & headings, jump scroll, scrollspy, filter).
 // @author       NatumeMituan
+// @license      MIT
+// @icon         https://www.google.com/s2/favicons?sz=64&domain=chatgpt.com
 // @homepageURL  https://github.com/NatumeMituan/userscripts/tree/main/chatgpt-toc
 // @supportURL   https://github.com/NatumeMituan/userscripts/issues
-// @downloadURL  https://raw.githubusercontent.com/NatumeMituan/userscripts/main/chatgpt-toc/chatgpt-toc.user.js
-// @updateURL    https://raw.githubusercontent.com/NatumeMituan/userscripts/main/chatgpt-toc/chatgpt-toc.user.js
 // @match        https://chatgpt.com/*
 // @match        https://chat.openai.com/*
 // @run-at       document-idle
