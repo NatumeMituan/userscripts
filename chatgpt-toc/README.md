@@ -1,6 +1,6 @@
-# ChatGPT Table of Contents (Tampermonkey Userscript)
+# ChatGPT Table of Contents
 
-An interactive, theme-aware Table of Contents (TOC) sidebar for ChatGPT web chat pages (`chatgpt.com` and `chat.openai.com`).
+An interactive, theme-aware Table of Contents sidebar for ChatGPT web chat pages (`chatgpt.com` and `chat.openai.com`).
 
 ## Features
 

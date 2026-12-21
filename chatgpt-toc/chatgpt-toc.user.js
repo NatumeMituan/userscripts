@@ -1,5 +1,5 @@
 // ==UserScript==
-// @name         ChatGPT Table of Contents (TOC)
+// @name         ChatGPT Table of Contents
 // @namespace    https://github.com/NatumeMituan/userscripts
 // @version      1.0.0
 // @description  Native-feeling, theme-aware Table of Contents rail for ChatGPT (Left/Right dock, virtualized full history, prompts & headings, jump scroll, scrollspy, filter).
