@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         ChatGPT Table of Contents
 // @namespace    https://github.com/NatumeMituan/userscripts
-// @version      1.0.0
+// @version      1.0.1
 // @description  Native-feeling, theme-aware Table of Contents rail for ChatGPT (Left/Right dock, virtualized full history, prompts & headings, jump scroll, scrollspy, filter).
 // @author       NatumeMituan
 // @license      MIT
@@ -251,6 +251,21 @@
     return r.width <= 1 && r.height <= 1 && cs.overflow === 'hidden';
   }
 
+  function readConversationIds(conv) {
+    const domId = conv?.querySelector('[data-chatgpt-conversation-selection-target]')?.getAttribute('data-chatgpt-conversation-selection-target') || null;
+    const fk = conv && Object.keys(conv).find((k) => k.startsWith('__reactFiber'));
+    let scrollId = null, convId = null;
+    if (fk) {
+      for (let f = conv[fk], i = 0; i < 24 && f && !(scrollId && convId); i++, f = f.return) {
+        const p = f.memoizedProps;
+        if (!p || typeof p !== 'object') continue;
+        if (!scrollId && typeof p.scrollStateConversationId === 'string' && p.scrollStateConversationId) scrollId = p.scrollStateConversationId;
+        if (!convId && typeof p.conversationId === 'string' && p.conversationId) convId = p.conversationId;
+      }
+    }
+    return { domId, scrollId, convId };
+  }
+
   function findConversationRoot() {
     const all = [...document.querySelectorAll('[aria-label="Conversation"]')];
     if (!all.length) return document.querySelector('main') || document.body;
@@ -265,9 +280,17 @@
 
     const urlId = location.pathname.match(/\/c\/([^/?#]+)/)?.[1];
     if (urlId) {
-      const exact = visible.find((c) => c.querySelector('[data-chatgpt-conversation-selection-target]')?.getAttribute('data-chatgpt-conversation-selection-target') === urlId);
-      if (exact) return exact;
-      if (visible.some((c) => c.querySelector('[data-chatgpt-conversation-selection-target]'))) return null;
+      const meta = visible.map((c) => ({ c, ...readConversationIds(c) }));
+      const exact = meta.find((m) => m.domId === urlId || m.scrollId === urlId || m.convId === urlId);
+      if (exact) return exact.c;
+
+      const isLocal = (id) => typeof id === 'string' && id.startsWith('local-');
+      const localMatches = meta.filter((m) => isLocal(m.domId) && (!m.scrollId || isLocal(m.scrollId)));
+      if (localMatches.length) {
+        return (localMatches.find((m) => m.c.getAttribute('data-transcript-hidden') === 'false') || localMatches.at(-1)).c;
+      }
+
+      if (meta.some((m) => m.domId)) return null;
     }
     return visible.find((c) => c.getAttribute('data-transcript-hidden') === 'false') || visible.at(-1);
   }
@@ -330,7 +353,7 @@
 
       for (const it of items) {
         if (it?.type !== 'user-message') continue;
-        let text = norm(it.message || it.authoredPrompt || it.initialEditMessage);
+        let text = norm(it.authoredPrompt || (it.responseAnnotations?.length ? it.initialEditMessage : null) || it.message || it.initialEditMessage);
         if (!text && [it.attachments, it.images, it.chatGptFileAttachments, it.chatGptImageAttachments].some((a) => a?.length)) text = '[Attachment]';
         if (!text) continue;
         const e = { id: `p-${++pIdx}`, kind: 'prompt', index: pIdx, level: 0, text, rowIdx, rowKey, outerEl: outer, vOff: typeof topOff === 'number' ? topOff : null, vH: rowH, frac: 0, occ: 0 };
@@ -733,7 +756,7 @@
       }
     }
     new MutationObserver((m) => { if (m.some((x) => !x.target?.closest?.(`#${ROOT_ID}`))) scheduleRefresh(60); })
-      .observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-transcript-hidden'] });
+      .observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-transcript-hidden', 'data-chatgpt-conversation-selection-target'] });
     new MutationObserver(syncTheme).observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'data-theme', 'style'] });
 
     document.addEventListener('click', (e) => {
